@@ -1,3 +1,4 @@
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
 import { Suspense } from "react";
 import { MessageSquareText } from "lucide-react";
@@ -25,8 +26,7 @@ async function ContenidoObservaciones() {
     <EstructuraDashboard usuario={usuario.usuario} rol={usuario.rol}>
       <div className={estilos.contenedor}>
         <section>
-          <span className={estilos.etiqueta}>PROYECTOS ACADÉMICOS</span>
-          <h1>Observaciones</h1>
+          <TituloSeccion titulo="Observaciones" />
           <p>Historial de las observaciones que registraste en tus proyectos.</p>
         </section>
 

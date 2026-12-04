@@ -1,3 +1,5 @@
+import CampoObligatorio from "@/componentes/CampoObligatorio";
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -32,8 +34,7 @@ async function ContenidoNuevo({
     <EstructuraDashboard usuario={usuario.usuario} rol={usuario.rol}>
       <div className={estilos.contenedor}>
         <section>
-          <span className={estilos.etiqueta}>PROYECTOS ACADÉMICOS</span>
-          <h1>Crear proyecto</h1>
+          <TituloSeccion titulo="Crear proyecto" />
           <p>Registra un nuevo proyecto y asócialo a una materia y a un docente.</p>
         </section>
 
@@ -46,17 +47,17 @@ async function ContenidoNuevo({
 
         <form action={registrarProyecto} className={estilos.formulario}>
           <label>
-            Título
+            <span>Título<CampoObligatorio /></span>
             <input name="titulo" type="text" maxLength={120} required />
           </label>
 
           <label>
-            Descripción
+            <span>Descripción<CampoObligatorio /></span>
             <textarea name="descripcion" rows={5} maxLength={1000} required />
           </label>
 
           <label>
-            Materia
+            <span>Materia<CampoObligatorio /></span>
             <select name="materiaId" required defaultValue="">
               <option value="" disabled>Selecciona una materia</option>
               {materias.map((m) => (
@@ -68,7 +69,7 @@ async function ContenidoNuevo({
           </label>
 
           <label>
-            Docente responsable
+            <span>Docente responsable<CampoObligatorio /></span>
             <select name="docenteId" required defaultValue="">
               <option value="" disabled>Selecciona un docente</option>
               {docentes.map((d) => (
@@ -84,7 +85,7 @@ async function ContenidoNuevo({
             </label>
 
             <label>
-              Semestre
+              <span>Semestre<CampoObligatorio /></span>
               <select name="semestre" required defaultValue="">
                 <option value="" disabled>Selecciona</option>
                 <option value="1">1</option>

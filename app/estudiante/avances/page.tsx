@@ -1,3 +1,5 @@
+import CampoObligatorio from "@/componentes/CampoObligatorio";
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -44,8 +46,7 @@ async function ContenidoAvances({
     <EstructuraDashboard usuario={usuario.usuario} rol={usuario.rol}>
       <div className={estilos.contenedor}>
         <section>
-          <span className={estilos.etiqueta}>PROYECTOS ACADÉMICOS</span>
-          <h1>Mis avances</h1>
+          <TituloSeccion titulo="Mis avances" />
           <p>Registra el progreso de tus proyectos para que el docente pueda revisarlo.</p>
         </section>
 
@@ -74,7 +75,7 @@ async function ContenidoAvances({
             {activos.length > 0 && (
               <form action={guardarAvance} className={estilos.formulario}>
                 <label>
-                  Proyecto
+                  <span>Proyecto<CampoObligatorio /></span>
                   <select name="proyectoId" required defaultValue="">
                     <option value="" disabled>Selecciona un proyecto</option>
                     {activos.map((p) => (
@@ -84,7 +85,7 @@ async function ContenidoAvances({
                 </label>
 
                 <label>
-                  ¿Qué avanzaron?
+                  <span>¿Qué avanzaron?<CampoObligatorio /></span>
                   <textarea name="descripcion" rows={4} maxLength={500} required />
                 </label>
 

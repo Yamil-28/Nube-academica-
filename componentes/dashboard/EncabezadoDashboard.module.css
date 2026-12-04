@@ -29,6 +29,11 @@
   transition: background-color 0.2s ease;
 }
 
+.dashboardEncabezado.encabezadoAcceso {
+  position: relative;
+  flex-shrink: 0;
+}
+
 /* ==========================================
    MODO OSCURO DEL ENCABEZADO
 ========================================== */

@@ -1,3 +1,4 @@
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import { TipoEventoAuditoria } from "@/app/generated/prisma/enums";
 import FiltrosListado, { coincide, parametro, type ParametrosListado } from "@/componentes/dashboard/FiltrosListado";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
@@ -64,14 +65,7 @@ async function ContenidoAuditoria({ searchParams }: { searchParams: Promise<Para
       >
         <ClipboardList size={30} />
 
-        <h1
-          style={{
-            fontSize: "28px",
-            fontWeight: 800,
-          }}
-        >
-          Auditoría del sistema
-        </h1>
+        <TituloSeccion titulo="Auditoría del sistema" />
       </div>
 
       <p

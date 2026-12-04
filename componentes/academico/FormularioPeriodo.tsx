@@ -1,6 +1,8 @@
 
 "use client";
 
+import CampoObligatorio from "@/componentes/CampoObligatorio";
+
 import { useActionState } from "react";
 import { CalendarPlus } from "lucide-react";
 
@@ -27,7 +29,7 @@ export default function FormularioPeriodo({ gestionSugerida }: Propiedades) {
     <form key={estado.marca ?? 0} action={enviar} className={estilos.formulario}>
       <div className={estilos.filaCampos}>
         <div className={`${estilos.campo} ${error.gestion ? estilos.campoConError : ""}`}>
-          <label htmlFor="periodo-gestion">Gestión</label>
+          <label htmlFor="periodo-gestion">Gestión<CampoObligatorio /></label>
           <input
             id="periodo-gestion"
             name="gestion"
@@ -41,7 +43,7 @@ export default function FormularioPeriodo({ gestionSugerida }: Propiedades) {
         </div>
 
         <div className={`${estilos.campo} ${error.semestre ? estilos.campoConError : ""}`}>
-          <label htmlFor="periodo-semestre">Semestre</label>
+          <label htmlFor="periodo-semestre">Semestre<CampoObligatorio /></label>
           <select id="periodo-semestre" name="semestre" defaultValue="I" required>
             <option value="I">I (primer semestre)</option>
             <option value="II">II (segundo semestre)</option>

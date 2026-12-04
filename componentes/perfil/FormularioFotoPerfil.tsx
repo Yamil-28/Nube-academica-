@@ -12,6 +12,7 @@ export default function FormularioFotoPerfil({ revision }: { revision?: string }
   const entrada = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const [guardando, setGuardando] = useState(false);
+  const [revisionSubida, setRevisionSubida] = useState<{ anterior?: string; nueva: string }>();
   const [estado, setEstado] = useState<{ mensaje: string; error: boolean } | null>(null);
 
   async function subir(evento: ChangeEvent<HTMLInputElement>) {
@@ -36,10 +37,11 @@ export default function FormularioFotoPerfil({ revision }: { revision?: string }
         headers: { "Content-Type": archivo.type },
         body: archivo,
       });
-      if (!respuesta.ok) {
-        const resultado = await respuesta.json().catch(() => null);
+      const resultado = await respuesta.json().catch(() => null);
+      if (!respuesta.ok || typeof resultado?.revision !== "string") {
         throw new Error(resultado?.mensaje ?? "La foto no pudo guardarse.");
       }
+      setRevisionSubida({ anterior: revision, nueva: resultado.revision });
       setEstado({ mensaje: "Foto de perfil actualizada.", error: false });
       router.refresh();
     } catch (error) {
@@ -52,7 +54,7 @@ export default function FormularioFotoPerfil({ revision }: { revision?: string }
   return (
     <div className={estilos.fotoPerfil} id="foto-de-perfil">
       <div className={estilos.avatar}>
-        <AvatarPerfil revision={revision} ancho={76} icono={34} />
+        <AvatarPerfil revision={revisionSubida?.anterior === revision ? revisionSubida?.nueva ?? revision : revision} ancho={76} icono={34} />
       </div>
       <input ref={entrada} type="file" accept={TIPOS_FOTO_PERFIL.join(",")} onChange={subir} hidden />
       <button

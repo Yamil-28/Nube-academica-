@@ -1,9 +1,9 @@
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import DetallesListado from "@/componentes/dashboard/DetallesListado";
 import FiltrosListado, { coincide, parametro, type ParametrosListado } from "@/componentes/dashboard/FiltrosListado";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
 import { Suspense } from "react";
-import Link from "next/link";
-import { Users, UserPlus } from "lucide-react";
+import { Users } from "lucide-react";
 
 import EstructuraDashboard from "@/componentes/dashboard/EstructuraDashboard";
 import {
@@ -48,15 +48,10 @@ async function ContenidoMisEquipos({
       <div className={estilos.contenedor}>
         <section className={estilos.encabezado}>
           <div>
-            <span className={estilos.etiqueta}>EQUIPOS DE TRABAJO</span>
-            <h1>Mis equipos</h1>
+            <TituloSeccion titulo="Mis equipos" />
             <p>Equipos de los que formas parte y sus integrantes.</p>
           </div>
 
-          <Link href="/estudiante/equipos/nuevo" className={estilos.botonPrincipal}>
-            <UserPlus size={18} />
-            Crear equipo
-          </Link>
         </section>
 
         {creado === "1" && (

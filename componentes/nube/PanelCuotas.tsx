@@ -8,11 +8,7 @@ import Dialogo from "./Dialogo";
 import { Icono } from "./iconos";
 import e from "./nube.module.css";
 
-function formatoCapacidad(bytes: number) {
-  const unidad = bytes >= 1e9 ? "gigabyte" : bytes >= 1e6 ? "megabyte" : bytes >= 1e3 ? "kilobyte" : "byte";
-  const divisor = { gigabyte: 1e9, megabyte: 1e6, kilobyte: 1e3, byte: 1 }[unidad];
-  return new Intl.NumberFormat("es-BO", { style: "unit", unit: unidad, maximumFractionDigits: 2 }).format(bytes / divisor);
-}
+const BYTES_POR_MB = 1024 ** 2;
 
 export default function PanelCuotas({ revision, capacidadBytes }: { revision: number; capacidadBytes: number }) {
   const [filas, setFilas] = useState<ResumenCuotaDTO[] | null>(null);
@@ -46,9 +42,13 @@ export default function PanelCuotas({ revision, capacidadBytes }: { revision: nu
   async function guardar(valor: string) {
     const mb = Number(valor);
     if (!edicion || !(mb > 0)) { setError("Escribe un número de MB mayor que cero"); return; }
+    const bytes = Math.round(mb * BYTES_POR_MB);
+    if (!Number.isSafeInteger(bytes) || bytes > capacidadBytes) {
+      setError("El límite por proyecto no puede superar 5 GB."); return;
+    }
     setOcupado(true); setError(null);
     try {
-      await nube.fijarCuota(edicion.proyectoId, Math.round(mb * 1048576));
+      await nube.fijarCuota(edicion.proyectoId, bytes);
       setAviso(`Límite de “${edicion.titulo}” actualizado a ${mb} MB`);
       setEdicion(null);
       await cargar();
@@ -83,9 +83,9 @@ export default function PanelCuotas({ revision, capacidadBytes }: { revision: nu
             style={{ width: `${Math.min(100, porcentajeGlobal)}%` }} />
         </div>
         <div className={e.resumenCapacidad}>
-          <div><span>Ocupado por proyectos</span><strong>{formatoCapacidad(uso)}</strong></div>
-          <div><span>Espacio restante estimado</span><strong>{formatoCapacidad(disponibleGlobal)}</strong></div>
-          <div><span>Capacidad de referencia</span><strong>{formatoCapacidad(capacidadBytes)}</strong></div>
+          <div><span>Ocupado por proyectos</span><strong>{formatoBytes(uso)}</strong></div>
+          <div><span>Espacio restante</span><strong>{formatoBytes(disponibleGlobal)}</strong></div>
+          <div><span>Capacidad total</span><strong>{formatoBytes(capacidadBytes)}</strong></div>
         </div>
         <p>Incluye todas las versiones de los archivos vigentes de los proyectos.</p>
       </section>
@@ -107,7 +107,7 @@ export default function PanelCuotas({ revision, capacidadBytes }: { revision: nu
                 const pct = limiteAplicable > 0 ? Math.round((f.usoBytes / limiteAplicable) * 100) : 0;
                 const disponibleMateria = f.limiteMateriaBytes === null
                   ? Infinity : f.limiteMateriaBytes - (usoPorMateria.get(f.materiaId) ?? 0);
-                const disponible = Math.max(0, Math.min(f.limiteBytes - f.usoBytes, disponibleMateria));
+                const disponible = Math.max(0, Math.min(f.limiteBytes - f.usoBytes, disponibleMateria, disponibleGlobal));
                 const color = pct >= 90 ? e.rellenoRojo : pct >= 70 ? e.rellenoAmbar : e.rellenoVerde;
                 return (
                   <tr key={f.proyectoId}>
@@ -138,7 +138,7 @@ export default function PanelCuotas({ revision, capacidadBytes }: { revision: nu
 
       <Dialogo abierto={!!edicion} titulo="Cambiar límite de almacenamiento"
         descripcion={edicion ? `Proyecto: ${edicion.titulo}. Uso actual: ${formatoBytes(edicion.usoBytes)}. El límite de la materia también se aplica.` : undefined}
-        campo={{ etiqueta: "Nuevo límite (MB)", tipo: "number", min: 1, valor: edicion ? String(Math.round(edicion.limiteBytes / 1048576)) : "" }}
+        campo={{ etiqueta: "Nuevo límite (MB)", tipo: "number", min: 1, max: capacidadBytes / BYTES_POR_MB, valor: edicion ? String(Math.round(edicion.limiteBytes / BYTES_POR_MB)) : "" }}
         confirmar="Guardar límite" ocupado={ocupado} error={edicion ? error : null}
         onConfirmar={(v) => void guardar(v)} onCerrar={() => { setEdicion(null); setError(null); }} />
     </section>

@@ -1,3 +1,4 @@
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
 
 import Link from "next/link";
@@ -177,11 +178,7 @@ async function ContenidoPermisos() {
     <div className={estilos.pagina}>
       <div className={estilos.encabezado}>
         <div>
-          <span className={estilos.etiqueta}>
-            ADMINISTRACIÓN
-          </span>
-
-          <h1>Roles y permisos</h1>
+          <TituloSeccion titulo="Roles y permisos" />
 
           <p>
             Consulta los roles del sistema y la matriz

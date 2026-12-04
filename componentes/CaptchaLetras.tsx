@@ -2,6 +2,7 @@
 "use client";
 
 import estilos from "./CaptchaLetras.module.css";
+import CampoObligatorio from "./CampoObligatorio";
 
 type Propiedades = {
   codigo: string;
@@ -19,7 +20,7 @@ export default function CaptchaLetras({
   return (
     <div className={estilos.captcha}>
       <div className={estilos.cabecera}>
-        <span>Verificación de seguridad</span>
+        <span>Verificación de seguridad<CampoObligatorio /></span>
         <span className={estilos.indicador}>
           CAPTCHA
         </span>

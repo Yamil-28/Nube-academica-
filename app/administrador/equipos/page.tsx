@@ -1,3 +1,4 @@
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import DetallesListado from "@/componentes/dashboard/DetallesListado";
 import opciones from "@/componentes/dashboard/DetallesListado.module.css";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import { Users } from "lucide-react";
 
 import { listarEquipos } from "@/lib/equipos/servicio";
 import { protegerRuta } from "@/lib/protegerRuta";
-import { obtenerMaterias } from "@/lib/proyectos/materiasSimuladas";
+import { listarMaterias } from "@/lib/academico/repositorio";
 import { obtenerNombresUsuarios } from "@/lib/proyectos/nombres";
 import { listarProyectos } from "@/lib/proyectos/servicio";
 import { ESTADOS_PROYECTO, ETIQUETA_ESTADO } from "@/lib/proyectos/tipos";
@@ -23,9 +24,11 @@ async function ContenidoTodosLosEquipos({ searchParams }: { searchParams: Promis
   const q = parametro(filtros, "q");
 
   // Obtener información de equipos, proyectos y materias
-  const equipos = await listarEquipos();
-  const proyectos = await listarProyectos();
-  const materias = await obtenerMaterias();
+  const [equipos, proyectos, materias] = await Promise.all([
+    listarEquipos(),
+    listarProyectos(),
+    listarMaterias(),
+  ]);
 
   const nombres = await obtenerNombresUsuarios(
     [...equipos.flatMap((e) => e.miembros.map((m) => m.usuarioId)), ...proyectos.map((p) => p.docenteId)]
@@ -53,12 +56,10 @@ async function ContenidoTodosLosEquipos({ searchParams }: { searchParams: Promis
     <div className={estilos.contenedor}>
       {/* ENCABEZADO */}
       <section>
-        <span className={estilos.etiqueta}>
-          EQUIPOS DE TRABAJO
-        </span>
-
-        <h1>Todos los equipos</h1>
-        <Link className={opciones.boton} href="/administrador/gestion?modo=equipo">Crear equipo</Link>
+        <div className={estilos.encabezadoListado}>
+          <TituloSeccion titulo="Todos los equipos" />
+          <Link className={opciones.boton} href="/administrador/gestion?modo=equipo">Crear equipo</Link>
+        </div>
         {parametro(filtros, "guardado") === "equipo" && <p role="status">Equipo creado correctamente.</p>}
 
         <p>
@@ -69,6 +70,7 @@ async function ContenidoTodosLosEquipos({ searchParams }: { searchParams: Promis
         { nombre: "materia", todos: "Todas las materias", opciones: materias.map((m) => ({ valor: String(m.id), etiqueta: m.nombre })) },
         { nombre: "estado", todos: "Todos los estados", opciones: ESTADOS_PROYECTO.map((valor) => ({ valor, etiqueta: ETIQUETA_ESTADO[valor] })) },
       ]} />
+      <p role="status">Mostrando <strong>{visibles.length}</strong> de <strong>{equipos.length}</strong> equipos.</p>
 
 
       {/* TABLA DE EQUIPOS */}

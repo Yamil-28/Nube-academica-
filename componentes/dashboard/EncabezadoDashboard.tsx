@@ -4,11 +4,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import AvatarPerfil from "@/componentes/perfil/AvatarPerfil";
+import MarcaSiscloud from "./MarcaSiscloud";
 import {
   Bell,
   Camera,
   ChevronDown,
-  Cloud,
   LogOut,
   Menu,
   Settings,
@@ -81,16 +81,7 @@ export default function EncabezadoDashboard({
           <Menu size={22} />
         </button>
 
-        <Link href={rutaBase} className={estilos.dashboardMarca}>
-          <div className={estilos.dashboardMarcaIcono}>
-            <Cloud size={23} />
-          </div>
-
-          <div>
-            <strong>SISCloud</strong>
-            <small>Nube académica EMI</small>
-          </div>
-        </Link>
+        <MarcaSiscloud href={rutaBase} />
       </div>
 
       <div className={estilos.dashboardEncabezadoDerecha}>

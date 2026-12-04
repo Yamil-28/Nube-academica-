@@ -103,6 +103,28 @@
   outline-offset: 1px;
 }
 
+.entradaContrasena { position: relative; }
+.entradaContrasena input { padding-inline-end: 48px; }
+.entradaContrasena input::-ms-reveal { display: none; }
+.entradaContrasena button {
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-end: 4px;
+  width: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-secundario);
+  cursor: pointer;
+}
+.entradaContrasena button:hover { background: var(--superficie-acento); }
+.entradaContrasena button:focus-visible {
+  outline: 2px solid var(--color-secundario);
+  outline-offset: -2px;
+}
+
 .error {
   grid-column: 1 / -1;
   margin: 0;

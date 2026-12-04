@@ -1,6 +1,8 @@
 
 "use client";
 
+import CampoObligatorio from "@/componentes/CampoObligatorio";
+
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { UserRoundPen, Save } from "lucide-react";
@@ -55,7 +57,7 @@ export default function FormularioEditarNombre({
       <form action={accion} className={estilos.formulario}>
         <div className={estilos.campo}>
           <label htmlFor="nombre">
-            Nombre completo
+            Nombre completo<CampoObligatorio />
           </label>
 
           <input

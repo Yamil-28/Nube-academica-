@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, Suspense, useContext, useState, type ReactNode } from "react";
 
 import PiePagina from "@/componentes/PiePagina";
 import NavegacionInterna from "./NavegacionInterna";
@@ -50,7 +50,9 @@ export default function EstructuraDashboard({
         />
 
         <main className={estilos.dashboardContenido}>
-          <NavegacionInterna rol={rol} />
+          <Suspense fallback={null}>
+            <NavegacionInterna rol={rol} />
+          </Suspense>
           {children}
         </main>
 

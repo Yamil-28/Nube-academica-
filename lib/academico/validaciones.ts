@@ -33,7 +33,7 @@ export function validarPeriodo(
 ): Resultado<{ gestion: number; semestre: Semestre }> {
   const errores: Record<string, string> = {};
 
-  const gestion = Number.parseInt(texto(formulario, "gestion"), 10);
+  const gestion = Number(texto(formulario, "gestion"));
   const semestre = texto(formulario, "semestre");
 
   if (

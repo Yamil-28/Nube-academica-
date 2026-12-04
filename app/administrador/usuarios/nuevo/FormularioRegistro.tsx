@@ -1,13 +1,35 @@
 
 "use client";
 
-import { useActionState } from "react";
+import CampoObligatorio from "@/componentes/CampoObligatorio";
+
+import { useActionState, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { registrarUsuario } from "../acciones";
 
 import estilos from "./page.module.css";
 
 const estadoInicial = { error: "" };
+
+function CampoContrasena({ id, etiqueta }: { id: string; etiqueta: string }) {
+  const [visible, setVisible] = useState(false);
+  const Icono = visible ? EyeOff : Eye;
+
+  return (
+    <div className={estilos.campo}>
+      <label htmlFor={id}>{etiqueta}<CampoObligatorio /></label>
+      <div className={estilos.entradaContrasena}>
+        <input id={id} name={id} type={visible ? "text" : "password"}
+          minLength={8} maxLength={72} autoComplete="new-password" required />
+        <button type="button" onClick={() => setVisible(!visible)}
+          aria-controls={id} aria-label={`${visible ? "Ocultar" : "Mostrar"} ${etiqueta.toLowerCase()}`}>
+          <Icono size={19} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function FormularioRegistro({ puedeCrearAdministrador }: { puedeCrearAdministrador: boolean }) {
   const [estado, accion, pendiente] = useActionState(
@@ -18,7 +40,7 @@ export default function FormularioRegistro({ puedeCrearAdministrador }: { puedeC
   return (
     <form action={accion} className={estilos.formulario}>
       <div className={estilos.campo}>
-        <label htmlFor="nombre">Nombre completo</label>
+        <label htmlFor="nombre">Nombre completo<CampoObligatorio /></label>
         <input
           id="nombre"
           name="nombre"
@@ -29,7 +51,7 @@ export default function FormularioRegistro({ puedeCrearAdministrador }: { puedeC
       </div>
 
       <div className={estilos.campo}>
-        <label htmlFor="usuario">Nombre de usuario</label>
+        <label htmlFor="usuario">Nombre de usuario<CampoObligatorio /></label>
         <input
           id="usuario"
           name="usuario"
@@ -42,7 +64,7 @@ export default function FormularioRegistro({ puedeCrearAdministrador }: { puedeC
       </div>
 
       <div className={estilos.campo}>
-        <label htmlFor="rol">Rol del usuario</label>
+        <label htmlFor="rol">Rol del usuario<CampoObligatorio /></label>
         <select id="rol" name="rol" defaultValue="" required>
           <option value="" disabled>
             Seleccionar rol
@@ -53,31 +75,8 @@ export default function FormularioRegistro({ puedeCrearAdministrador }: { puedeC
         </select>
       </div>
 
-      <div className={estilos.campo}>
-        <label htmlFor="contrasena">Contraseña</label>
-        <input
-          id="contrasena"
-          name="contrasena"
-          type="password"
-          minLength={8}
-          maxLength={72}
-          autoComplete="new-password"
-          required
-        />
-      </div>
-
-      <div className={estilos.campo}>
-        <label htmlFor="confirmar">Confirmar contraseña</label>
-        <input
-          id="confirmar"
-          name="confirmar"
-          type="password"
-          minLength={8}
-          maxLength={72}
-          autoComplete="new-password"
-          required
-        />
-      </div>
+      <CampoContrasena id="contrasena" etiqueta="Contraseña" />
+      <CampoContrasena id="confirmar" etiqueta="Confirmar contraseña" />
 
       {estado.error && (
         <p className={estilos.error} role="alert">

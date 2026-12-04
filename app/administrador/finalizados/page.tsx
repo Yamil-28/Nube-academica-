@@ -1,3 +1,4 @@
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import FiltrosListado, { coincide, parametro, type ParametrosListado } from "@/componentes/dashboard/FiltrosListado";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
 
@@ -58,11 +59,7 @@ async function ContenidoFinalizados({ searchParams }: { searchParams: Promise<Pa
     <div className={estilos.contenedor}>
       {/* ENCABEZADO */}
       <section>
-        <span className={estilos.etiqueta}>
-          PROYECTOS ACADÉMICOS
-        </span>
-
-        <h1>Proyectos finalizados</h1>
+        <TituloSeccion titulo="Proyectos finalizados" />
 
         <p>
           Proyectos cuyo desarrollo concluyó y fueron

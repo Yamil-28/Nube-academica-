@@ -1,3 +1,4 @@
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
 import { Suspense } from "react";
 import { FolderKanban } from "lucide-react";
@@ -42,8 +43,7 @@ async function ContenidoProyectosAsignados() {
     <EstructuraDashboard usuario={usuario.usuario} rol={usuario.rol}>
       <div className={estilos.contenedor}>
         <section>
-          <span className={estilos.etiqueta}>PROYECTOS ACADÉMICOS</span>
-          <h1>Proyectos asignados</h1>
+          <TituloSeccion titulo="Proyectos asignados" />
           <p>Proyectos en los que fuiste elegido como docente responsable.</p>
         </section>
 

@@ -1,3 +1,4 @@
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
 
 import { Suspense } from "react";
@@ -16,11 +17,7 @@ async function ContenidoRegistro() {
   return (
     <div className={estilos.pagina}>
       <div className={estilos.encabezado}>
-        <span className={estilos.etiqueta}>
-          GESTIÓN DE USUARIOS
-        </span>
-
-        <h1>Registrar usuario</h1>
+        <TituloSeccion titulo="Registrar usuario" />
 
         <p>
           Crea una cuenta para un administrador, docente

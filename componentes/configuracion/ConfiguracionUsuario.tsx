@@ -3,7 +3,6 @@
 
 
 import {
-  Settings,
   Sun,
   Moon,
   Check,
@@ -12,6 +11,7 @@ import {
 
 import type { RolUsuario } from "@/lib/sesion";
 import { usarTema } from "@/componentes/tema/ProveedorTema";
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 
 import estilos from "./ConfiguracionUsuario.module.css";
 
@@ -35,14 +35,7 @@ export default function ConfiguracionUsuario({
       {/* VOLVER AL DASHBOARD */}
       {/* ENCABEZADO */}
       <div className={estilos.encabezado}>
-        <span className={estilos.etiqueta}>
-          PREFERENCIAS DEL SISTEMA
-        </span>
-
-        <div className={estilos.titulo}>
-          <Settings size={28} />
-          <h1>Configuración</h1>
-        </div>
+        <TituloSeccion titulo="Configuración" seccion="Mi cuenta" />
 
         <p>
           Personaliza la apariencia de SISCloud según tus

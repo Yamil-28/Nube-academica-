@@ -4,8 +4,10 @@ import { BookOpen, FolderKanban, UsersRound } from "lucide-react";
 
 import { protegerRuta } from "@/lib/protegerRuta";
 import { prisma } from "@/lib/prisma";
-import { listarAsignaciones, obtenerPeriodoVigente } from "@/lib/academico/repositorio";
+import { listarAsignaciones, listarPeriodos } from "@/lib/academico/repositorio";
 import { nombrePeriodo } from "@/lib/academico/tipos";
+import { ETIQUETA_ROL_EQUIPO } from "@/lib/equipos/tipos";
+import FiltroPeriodo, { elegirPeriodo, type ConsultaPeriodo } from "@/componentes/academico/FiltroPeriodo";
 
 import EstructuraDashboard from "@/componentes/dashboard/EstructuraDashboard";
 import EncabezadoAcademico from "@/componentes/academico/EncabezadoAcademico";
@@ -20,27 +22,46 @@ import estilos from "@/componentes/academico/Academico.module.css";
    en sus materias (Tabla 6, Módulo 5).
 ========================================== */
 
-async function ContenidoMisEstudiantes() {
+async function ContenidoMisEstudiantes({ searchParams }: { searchParams: ConsultaPeriodo }) {
   const usuario = await protegerRuta("DOCENTE");
 
-  const vigente = await obtenerPeriodoVigente();
-
-  const [asignaciones, proyectos] = vigente
-    ? await Promise.all([
-        listarAsignaciones({ idDocente: usuario.id, idPeriodo: vigente.id }),
-        prisma.proyecto.findMany({
-          where: { docenteId: usuario.id, idPeriodo: vigente.id },
-          include: {
-            equipo: { include: { miembros: { include: { usuario: { select: { id: true, nombre: true, usuario: true } } } } } },
-          },
-          orderBy: { titulo: "asc" },
-        }),
-      ])
-    : [[], []];
-
-  const totalEstudiantes = new Set(
-    proyectos.flatMap((p) => (p.equipo?.miembros ?? []).map((m) => m.usuario.id))
-  ).size;
+  const [periodos, parametros] = await Promise.all([listarPeriodos(), searchParams]);
+  const periodo = elegirPeriodo(periodos, parametros.periodo);
+  const [asignaciones, proyectos] = await Promise.all([
+    listarAsignaciones({ idDocente: usuario.id, idPeriodo: periodo?.id }),
+    prisma.proyecto.findMany({
+      where: {
+        docenteId: usuario.id,
+        ...(periodo ? { OR: [
+          { idPeriodo: periodo.id },
+          { idPeriodo: null, gestion: periodo.gestion, semestre: periodo.semestre === "II" ? 2 : 1 },
+        ] } : {}),
+      },
+      select: {
+        id: true, titulo: true, gestion: true, semestre: true, idPeriodo: true,
+        materia: { select: { id: true, nombre: true } },
+        creador: { select: { id: true, nombre: true, usuario: true, rol: true } },
+        equipo: { select: { miembros: { select: {
+          rolEquipo: true, usuario: { select: { id: true, nombre: true, usuario: true, rol: true } },
+        } } } },
+      },
+      orderBy: { titulo: "asc" },
+    }),
+  ]);
+  const materias = new Map([...asignaciones.map((a) => a.materia), ...proyectos.map((p) => p.materia)]
+    .map((materia) => [materia.id, materia]));
+  const filas = proyectos.flatMap((proyecto) => {
+    const miembros = (proyecto.equipo?.miembros ?? [])
+      .filter(({ usuario }) => usuario.rol === "ESTUDIANTE")
+      .map(({ usuario, rolEquipo }) => ({ usuario, rol: ETIQUETA_ROL_EQUIPO[rolEquipo] }));
+    if (proyecto.creador.rol === "ESTUDIANTE" && !miembros.some((m) => m.usuario.id === proyecto.creador.id)) {
+      miembros.push({ usuario: proyecto.creador, rol: "Responsable del proyecto" });
+    }
+    const vinculado = periodos.find((p) => p.id === proyecto.idPeriodo);
+    const etiquetaPeriodo = nombrePeriodo(vinculado ?? { gestion: proyecto.gestion, semestre: proyecto.semestre === 2 ? "II" : "I" });
+    return miembros.map((miembro) => ({ ...miembro, proyecto, etiquetaPeriodo }));
+  });
+  const totalEstudiantes = new Set(filas.map((fila) => fila.usuario.id)).size;
 
   return (
     <EstructuraDashboard usuario={usuario.usuario} rol={usuario.rol}>
@@ -50,43 +71,43 @@ async function ContenidoMisEstudiantes() {
           titulo="Mis estudiantes"
           descripcion="Estudiantes que desarrollan proyectos bajo tu dirección en tus materias."
           insignia={{
-            texto: `${totalEstudiantes} estudiantes · ${vigente ? nombrePeriodo(vigente) : "sin periodo"}`,
+            texto: `${totalEstudiantes} estudiantes · ${periodo ? nombrePeriodo(periodo) : "Todos los periodos"}`,
             icono: UsersRound,
           }}
         />
 
-        {asignaciones.length === 0 ? (
+        <FiltroPeriodo ruta="/docente/estudiantes" periodos={periodos} seleccionado={periodo?.id} todos />
+        {materias.size === 0 ? (
           <section className={estilos.panel}>
             <p className={estilos.vacio}>
-              No tienes materias asignadas en el periodo vigente.
+              No tienes materias asignadas ni proyectos a cargo para esta consulta.
             </p>
           </section>
         ) : (
-          asignaciones.map((asignacion) => {
-            const proyectosMateria = proyectos.filter(
-              (p) => p.materiaId === asignacion.materia.id
-            );
+          [...materias.values()].map((materia) => {
+            const proyectosMateria = proyectos.filter((p) => p.materia.id === materia.id);
+            const filasMateria = filas.filter((fila) => fila.proyecto.materia.id === materia.id);
 
             return (
-              <section key={asignacion.id} className={estilos.panel}>
+              <section key={materia.id} className={estilos.panel}>
                 <div className={estilos.panelCabecera}>
                   <div>
                     <h2>
                       <BookOpen size={17} style={{ verticalAlign: "-3px", marginRight: 6 }} />
-                      {asignacion.materia.nombre}
+                      {materia.nombre}
                     </h2>
                     <p>
                       {proyectosMateria.length === 1
                         ? "1 proyecto"
                         : `${proyectosMateria.length} proyectos`}{" "}
-                      en {nombrePeriodo(asignacion.periodo)}
+                      {periodo ? `en ${nombrePeriodo(periodo)}` : "en todos los periodos"}
                     </p>
                   </div>
                 </div>
 
-                {proyectosMateria.length === 0 ? (
+                {filasMateria.length === 0 ? (
                   <p className={estilos.vacio}>
-                    Aún no hay proyectos registrados en esta materia.
+                    Aún no hay estudiantes vinculados a proyectos de esta materia.
                   </p>
                 ) : (
                   <div className={estilos.tablaContenedor}>
@@ -96,15 +117,15 @@ async function ContenidoMisEstudiantes() {
                           <th scope="col">Estudiante</th>
                           <th scope="col">Usuario</th>
                           <th scope="col">Proyecto</th>
+                          <th scope="col">Periodo</th>
                           <th scope="col">Rol en el equipo</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {proyectosMateria.flatMap((proyecto) =>
-                          (proyecto.equipo?.miembros ?? []).map((miembro) => (
-                            <tr key={`${proyecto.id}-${miembro.usuario.id}`}>
-                              <td>{miembro.usuario.nombre}</td>
-                              <td>@{miembro.usuario.usuario}</td>
+                        {filasMateria.map(({ proyecto, usuario, rol, etiquetaPeriodo }) => (
+                            <tr key={`${proyecto.id}-${usuario.id}`}>
+                              <td>{usuario.nombre}</td>
+                              <td>@{usuario.usuario}</td>
                               <td>
                                 <FolderKanban
                                   size={13}
@@ -112,10 +133,10 @@ async function ContenidoMisEstudiantes() {
                                 />
                                 {proyecto.titulo}
                               </td>
-                              <td style={{ textTransform: "capitalize" }}>{miembro.rolEquipo}</td>
+                              <td>{etiquetaPeriodo}</td>
+                              <td>{rol}</td>
                             </tr>
-                          ))
-                        )}
+                        ))}
                       </tbody>
                     </table>
                   </div>
@@ -129,10 +150,10 @@ async function ContenidoMisEstudiantes() {
   );
 }
 
-export default function PaginaMisEstudiantes() {
+export default function PaginaMisEstudiantes({ searchParams }: { searchParams: ConsultaPeriodo }) {
   return (
     <Suspense fallback={<CargandoDashboard />}>
-      <ContenidoMisEstudiantes />
+      <ContenidoMisEstudiantes searchParams={searchParams} />
     </Suspense>
   );
 }

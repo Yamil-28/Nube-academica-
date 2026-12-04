@@ -1,3 +1,4 @@
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import { TipoEventoAuditoria } from "@/app/generated/prisma/enums";
 import FiltrosListado, { coincide, parametro, type ParametrosListado } from "@/componentes/dashboard/FiltrosListado";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
@@ -123,11 +124,7 @@ async function ContenidoControlAcceso({ searchParams }: { searchParams: Promise<
     <div className={estilos.pagina}>
       <header className={estilos.encabezado}>
         <div>
-          <span className={estilos.etiqueta}>
-            SEGURIDAD Y CONTROL
-          </span>
-
-          <h1>Control de acceso</h1>
+          <TituloSeccion titulo="Control de acceso" />
 
           <p>
             Supervisa las cuentas, los roles y los

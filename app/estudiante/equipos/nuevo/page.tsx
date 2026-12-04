@@ -1,3 +1,5 @@
+import CampoObligatorio from "@/componentes/CampoObligatorio";
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -42,8 +44,7 @@ async function ContenidoNuevoEquipo({
     <EstructuraDashboard usuario={usuario.usuario} rol={usuario.rol}>
       <div className={estilos.contenedor}>
         <section>
-          <span className={estilos.etiqueta}>EQUIPOS DE TRABAJO</span>
-          <h1>Crear equipo</h1>
+          <TituloSeccion titulo="Crear equipo" />
           <p>
             Cada proyecto tiene un equipo. Quien lo crea queda como líder y
             después podrá agregar a los demás integrantes.
@@ -67,12 +68,12 @@ async function ContenidoNuevoEquipo({
         ) : (
           <form action={registrarEquipo} className={estilos.formulario}>
             <label>
-              Nombre del equipo
+              <span>Nombre del equipo<CampoObligatorio /></span>
               <input name="nombre" type="text" maxLength={60} required />
             </label>
 
             <label>
-              Proyecto
+              <span>Proyecto<CampoObligatorio /></span>
               <select name="proyectoId" required defaultValue="">
                 <option value="" disabled>
                   Selecciona un proyecto

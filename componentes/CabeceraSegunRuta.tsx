@@ -1,7 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import Cabecera from "@/componentes/Encabezado";
+import MarcaSiscloud from "@/componentes/dashboard/MarcaSiscloud";
+import estilos from "@/componentes/dashboard/EncabezadoDashboard.module.css";
 import EncabezadoInstitucional from "@/componentes/EncabezadoInstitucional";
 import PiePagina from "@/componentes/PiePagina";
 
@@ -12,7 +13,13 @@ export default function CabeceraSegunRuta() {
     return <EncabezadoInstitucional />;
   }
 
-  return ruta === "/iniciar-sesion" ? <Cabecera /> : null;
+  if (ruta !== "/iniciar-sesion") return null;
+
+  return (
+    <header className={`${estilos.dashboardEncabezado} ${estilos.encabezadoAcceso}`}>
+      <MarcaSiscloud href="/" />
+    </header>
+  );
 }
 
 export function PiePublico() {

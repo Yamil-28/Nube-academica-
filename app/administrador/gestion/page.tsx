@@ -1,3 +1,5 @@
+import CampoObligatorio from "@/componentes/CampoObligatorio";
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import { Suspense } from "react";
 import Link from "next/link";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
@@ -54,24 +56,24 @@ async function Contenido({ searchParams }: { searchParams: Promise<ParametrosLis
 
   return (
     <section className={estilos.panel}>
-      <h1>{titulo}</h1>
+      <TituloSeccion titulo={titulo} seccion={esProyecto ? "Proyectos académicos" : "Equipos de trabajo"} />
       {error && <p role="alert">{mensajes[error] ?? "No se pudo completar la operación."}</p>}
       {disponible ? (
         <form className={estilos.formulario} action={esProyecto ? guardarProyecto : esIntegrante ? guardarIntegrante : guardarEquipo}>
           {esProyecto ? <>
-            <label>Título<input name="titulo" required minLength={5} maxLength={120} /></label>
-            <label>Descripción<textarea name="descripcion" required minLength={10} maxLength={1000} /></label>
-            <label>Materia<select name="materiaId" required><Opciones filas={materias} /></select></label>
-            <label>Docente<select name="docenteId" required><Opciones filas={docentes} /></select></label>
-            <label>Estudiante responsable<select name="estudianteId" required><Opciones filas={estudiantes} /></select></label>
-            <label>Semestre<select name="semestre" required><option value="1">Primer semestre</option><option value="2">Segundo semestre</option></select></label>
+            <label><span>Título<CampoObligatorio /></span><input name="titulo" required minLength={5} maxLength={120} /></label>
+            <label><span>Descripción<CampoObligatorio /></span><textarea name="descripcion" required minLength={10} maxLength={1000} /></label>
+            <label><span>Materia<CampoObligatorio /></span><select name="materiaId" required><Opciones filas={materias} /></select></label>
+            <label><span>Docente<CampoObligatorio /></span><select name="docenteId" required><Opciones filas={docentes} /></select></label>
+            <label><span>Estudiante responsable<CampoObligatorio /></span><select name="estudianteId" required><Opciones filas={estudiantes} /></select></label>
+            <label><span>Semestre<CampoObligatorio /></span><select name="semestre" required><option value="1">Primer semestre</option><option value="2">Segundo semestre</option></select></label>
           </> : esIntegrante ? <>
             <p>Equipo <strong>{equipo?.nombre}</strong></p>
             <input type="hidden" name="equipoId" value={equipo?.id} />
-            <label>Estudiante<select name="estudianteId" required><Opciones filas={estudiantes} /></select></label>
+            <label><span>Estudiante<CampoObligatorio /></span><select name="estudianteId" required><Opciones filas={estudiantes} /></select></label>
           </> : <>
-            <label>Nombre del equipo<input name="nombre" required minLength={3} maxLength={60} /></label>
-            <label>Proyecto<select name="proyectoId" required><Opciones filas={proyectos.map((p) => ({ id: p.id, nombre: `${p.titulo} · ${p.creador.nombre}` }))} /></select></label>
+            <label><span>Nombre del equipo<CampoObligatorio /></span><input name="nombre" required minLength={3} maxLength={60} /></label>
+            <label><span>Proyecto<CampoObligatorio /></span><select name="proyectoId" required><Opciones filas={proyectos.map((p) => ({ id: p.id, nombre: `${p.titulo} · ${p.creador.nombre}` }))} /></select></label>
             <p>El estudiante responsable del proyecto quedará como líder del equipo.</p>
           </>}
           <button type="submit">{titulo}</button>
@@ -79,13 +81,13 @@ async function Contenido({ searchParams }: { searchParams: Promise<ParametrosLis
       ) : equipos.length ? (
         <form className={estilos.formulario} action="/administrador/gestion" method="get">
           <input type="hidden" name="modo" value="integrante" />
-          <label>Equipo<select name="equipo" required><Opciones filas={equipos} /></select></label>
+          <label><span>Equipo<CampoObligatorio /></span><select name="equipo" required><Opciones filas={equipos} /></select></label>
           <button type="submit">Continuar</button>
         </form>
       ) : <p>{esProyecto ? "Se requieren materias, docentes y estudiantes activos."
         : esIntegrante ? "No hay un equipo disponible o estudiantes activos para añadir."
         : "No hay proyectos activos sin equipo con un estudiante responsable."}</p>}
-      <Link href={esProyecto ? "/administrador/proyectos" : "/administrador/equipos"}>Volver al listado</Link>
+      <Link href={esProyecto ? "/administrador/proyectos" : esIntegrante ? "/administrador/integrantes" : "/administrador/equipos"}>Volver al listado</Link>
     </section>
   );
 }

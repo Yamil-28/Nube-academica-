@@ -3,9 +3,10 @@
 // Sirve para: pedir un texto, confirmar una acción peligrosa o mostrar contenido propio (children).
 import { useEffect, useRef, type ReactNode } from "react";
 import { Icono } from "./iconos";
+import CampoObligatorio from "@/componentes/CampoObligatorio";
 import e from "./nube.module.css";
 
-export interface CampoDialogo { etiqueta: string; valor?: string; placeholder?: string; tipo?: "text" | "number"; min?: number; paso?: number | "any"; requerido?: boolean }
+export interface CampoDialogo { etiqueta: string; valor?: string; placeholder?: string; tipo?: "text" | "number"; min?: number; max?: number; paso?: number | "any"; requerido?: boolean }
 
 interface Props {
   abierto: boolean;
@@ -61,8 +62,8 @@ export default function Dialogo({
             {descripcion && <p className={e.suave}>{descripcion}</p>}
             {campo && (
               <label className={e.campo}>
-                <span>{campo.etiqueta}</span>
-                <input name="valor" type={campo.tipo ?? "text"} min={campo.min} step={campo.paso} defaultValue={campo.valor}
+                <span>{campo.etiqueta}{(campo.requerido ?? true) && <CampoObligatorio />}</span>
+                <input name="valor" type={campo.tipo ?? "text"} min={campo.min} max={campo.max} step={campo.paso} defaultValue={campo.valor}
                   placeholder={campo.placeholder} autoFocus required={campo.requerido ?? true} />
               </label>
             )}

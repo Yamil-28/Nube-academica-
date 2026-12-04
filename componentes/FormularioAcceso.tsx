@@ -1,6 +1,8 @@
 
 "use client";
 
+import CampoObligatorio from "@/componentes/CampoObligatorio";
+
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import CaptchaLetras from "./CaptchaLetras";
@@ -112,7 +114,7 @@ export default function FormularioAcceso() {
 
       {/* USUARIO */}
       <div className={estilos.campoFormulario}>
-        <label htmlFor="usuario">Usuario</label>
+        <label htmlFor="usuario">Usuario<CampoObligatorio /></label>
 
         <input
           id="usuario"
@@ -130,7 +132,7 @@ export default function FormularioAcceso() {
 
       {/* CONTRASEÑA */}
       <div className={estilos.campoFormulario}>
-        <label htmlFor="contrasena">Contraseña</label>
+        <label htmlFor="contrasena">Contraseña<CampoObligatorio /></label>
 
         <div className={estilos.campoContrasena}>
           <input

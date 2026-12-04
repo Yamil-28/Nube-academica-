@@ -1,3 +1,4 @@
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import DetallesListado from "@/componentes/dashboard/DetallesListado";
 import FiltrosListado, { coincide, parametro, type ParametrosListado } from "@/componentes/dashboard/FiltrosListado";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
@@ -39,8 +40,7 @@ async function ContenidoEquiposDocente({ searchParams }: { searchParams: Promise
     <EstructuraDashboard usuario={usuario.usuario} rol={usuario.rol}>
       <div className={estilos.contenedor}>
         <section>
-          <span className={estilos.etiqueta}>EQUIPOS DE TRABAJO</span>
-          <h1>Equipos de mis materias</h1>
+          <TituloSeccion titulo="Equipos de mis materias" />
           <p>Equipos de los proyectos en los que eres docente responsable.</p>
         </section>
 

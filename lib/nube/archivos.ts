@@ -3,6 +3,7 @@ import { ErrorNube } from "./tipos";
 
 export const MAX_BYTES = Number(process.env.NUBE_MAX_BYTES ?? 50 * 1024 * 1024);          // 50 MB por archivo
 export const CUOTA_DEFECTO = Number(process.env.NUBE_CUOTA_DEFECTO_BYTES ?? 200 * 1024 * 1024); // 200 MB por proyecto
+export const CAPACIDAD_TOTAL_BYTES = 5 * 1024 ** 3;
 
 const BLOQUEADAS = new Set(["exe", "msi", "bat", "cmd", "com", "scr", "vbs", "ps1", "dll", "jar"]);
 

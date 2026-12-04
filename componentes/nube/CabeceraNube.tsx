@@ -1,3 +1,4 @@
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 // Cabecera visual común de las pantallas del módulo (componente de servidor).
 import { ETIQUETA_ROL } from "@/lib/nube/formato";
 import type { Rol } from "@/lib/nube/tipos";
@@ -14,7 +15,7 @@ export default function CabeceraNube({ rol, titulo, subtitulo }: { rol: Rol; tit
   return (
     <header className={e.hero}>
       <span className={e.heroIcono}><Icono nombre="nube" tamano={28} /></span>
-      <div className={e.heroTexto}><h1>{titulo}</h1><p>{subtitulo}</p></div>
+      <div className={e.heroTexto}><TituloSeccion titulo={titulo} seccion="Nube académica" invertido /><p>{subtitulo}</p></div>
       <span className={e.rolChip} title={`Sesión como ${ETIQUETA_ROL[rol]}`}>{MODO[rol]}</span>
     </header>
   );

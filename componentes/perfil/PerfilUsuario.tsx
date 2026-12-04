@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 
 import type { RolUsuario } from "@/lib/sesion";
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 
 import FormularioFotoPerfil from "./FormularioFotoPerfil";
 import FormularioEditarNombre from "./FormularioEditarNombre";
@@ -41,9 +42,7 @@ export default function PerfilUsuario({
       {/* BOTÓN VOLVER */}
       {/* ENCABEZADO */}
       <div className={estilos.encabezado}>
-        <span className={estilos.etiqueta}>MI CUENTA</span>
-
-        <h1>Mi perfil</h1>
+        <TituloSeccion titulo="Mi perfil" seccion="Mi cuenta" />
 
         <p>
           Consulta y administra tu información personal

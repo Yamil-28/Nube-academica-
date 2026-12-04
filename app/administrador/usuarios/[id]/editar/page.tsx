@@ -1,3 +1,4 @@
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
 
 import { Suspense } from "react";
@@ -54,11 +55,7 @@ async function ContenidoEdicion({ params }: Propiedades) {
   return (
     <div className={estilos.pagina}>
       <div className={estilos.encabezado}>
-        <span className={estilos.etiqueta}>
-          GESTIÓN DE USUARIOS
-        </span>
-
-        <h1>{esAdministradorPrincipal(cuenta) ? "Cuenta del superadministrador" : "Editar usuario"}</h1>
+        <TituloSeccion titulo={esAdministradorPrincipal(cuenta) ? "Cuenta del superadministrador" : "Editar usuario"} />
 
         <p>
           Modifica la información, los permisos y la

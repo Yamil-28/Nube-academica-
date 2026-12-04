@@ -1,3 +1,4 @@
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 
 import type { LucideIcon } from "lucide-react";
 import { TriangleAlert } from "lucide-react";
@@ -25,8 +26,7 @@ export default function EncabezadoAcademico({
     <>
       <div className={estilos.encabezado}>
         <div>
-          <span className={estilos.etiqueta}>{etiqueta}</span>
-          <h1>{titulo}</h1>
+          <TituloSeccion titulo={titulo} seccion={etiqueta} />
           <p>{descripcion}</p>
         </div>
 

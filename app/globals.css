@@ -134,3 +134,13 @@ footer[class*="PiePagina_piePagina"] {
     transition: none;
   }
 }
+
+.marca-obligatoria {
+  color: #b32635;
+  font-weight: 800;
+  white-space: pre;
+}
+
+html[data-tema="oscuro"] .marca-obligatoria {
+  color: #fda4af;
+}

@@ -1,4 +1,6 @@
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
+import CampoObligatorio from "@/componentes/CampoObligatorio";
 import { Suspense } from "react";
 import Link from "next/link";
 import { Users } from "lucide-react";
@@ -94,8 +96,7 @@ async function ContenidoIntegrantes({
     <EstructuraDashboard usuario={usuario.usuario} rol={usuario.rol}>
       <div className={estilos.contenedor}>
         <section>
-          <span className={estilos.etiqueta}>EQUIPOS DE TRABAJO</span>
-          <h1>Integrantes</h1>
+          <TituloSeccion titulo="Integrantes" />
           <p>Administra quiénes forman parte de tus equipos y con qué rol.</p>
         </section>
 
@@ -199,7 +200,8 @@ async function ContenidoIntegrantes({
                       </p>
                     ) : (
                       <>
-                        <select name="usuarioId" required defaultValue="">
+                        <label htmlFor={`integrante-equipo-${equipo.id}`}>Estudiante<CampoObligatorio /></label>
+                        <select id={`integrante-equipo-${equipo.id}`} name="usuarioId" required defaultValue="">
                           <option value="" disabled>
                             Selecciona un estudiante
                           </option>

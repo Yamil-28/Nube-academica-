@@ -1,7 +1,10 @@
 
 "use client";
 
+import CampoObligatorio from "@/componentes/CampoObligatorio";
+
 import { useActionState } from "react";
+import Link from "next/link";
 import { UserPlus } from "lucide-react";
 
 import { accionAsignarDocente } from "@/lib/academico/acciones";
@@ -37,6 +40,13 @@ export default function FormularioAsignacion({
 
   const error = estado.errores ?? {};
 
+  if (periodos.length === 0) {
+    return <p className={estilos.vacio}>Activa o registra un periodo en <Link href="/administrador/periodos">Periodos académicos</Link> para asignar docentes.</p>;
+  }
+  if (materias.length === 0) {
+    return <p className={estilos.vacio}>Registra o activa una materia en <Link href="/administrador/materias">Materias</Link> para asignar docentes.</p>;
+  }
+
   if (docentes.length === 0) {
     return (
       <p className={estilos.vacio}>
@@ -49,7 +59,7 @@ export default function FormularioAsignacion({
   return (
     <form key={estado.marca ?? 0} action={enviar} className={estilos.formulario}>
       <div className={`${estilos.campo} ${error.idPeriodo ? estilos.campoConError : ""}`}>
-        <label htmlFor="asignacion-periodo">Periodo académico</label>
+        <label htmlFor="asignacion-periodo">Periodo académico<CampoObligatorio /></label>
         <select
           id="asignacion-periodo"
           name="idPeriodo"
@@ -70,7 +80,7 @@ export default function FormularioAsignacion({
       </div>
 
       <div className={`${estilos.campo} ${error.idMateria ? estilos.campoConError : ""}`}>
-        <label htmlFor="asignacion-materia">Materia</label>
+        <label htmlFor="asignacion-materia">Materia<CampoObligatorio /></label>
         <select id="asignacion-materia" name="idMateria" defaultValue="" required>
           <option value="" disabled>
             Selecciona una materia
@@ -85,7 +95,7 @@ export default function FormularioAsignacion({
       </div>
 
       <div className={`${estilos.campo} ${error.idDocente ? estilos.campoConError : ""}`}>
-        <label htmlFor="asignacion-docente">Docente</label>
+        <label htmlFor="asignacion-docente">Docente<CampoObligatorio /></label>
         <select id="asignacion-docente" name="idDocente" defaultValue="" required>
           <option value="" disabled>
             Selecciona un docente

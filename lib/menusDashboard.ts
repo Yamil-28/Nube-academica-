@@ -13,6 +13,13 @@ export type MenuDashboard = {
   submenus?: SubmenuDashboard[];
 };
 
+export function encontrarSubmenu(rol: RolUsuario, ruta: string) {
+  return obtenerMenus(rol)
+    .flatMap((menu) => (menu.submenus ?? []).map((submenu) => ({ menu, submenu })))
+    .filter(({ submenu }) => ruta === submenu.ruta || ruta.startsWith(submenu.ruta + "/"))
+    .sort((a, b) => b.submenu.ruta.length - a.submenu.ruta.length)[0];
+}
+
 export function obtenerMenus(rol: RolUsuario): MenuDashboard[] {
   const inicio: MenuDashboard = {
     nombre: "Inicio",

@@ -1,3 +1,4 @@
+import FiltroPeriodo, { elegirPeriodo, type ConsultaPeriodo } from "@/componentes/academico/FiltroPeriodo";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
 
 import { Suspense } from "react";
@@ -7,7 +8,7 @@ import { protegerRuta } from "@/lib/protegerRuta";
 import {
   listarAsignaciones,
   listarDocentes,
-  obtenerPeriodoVigente,
+  listarPeriodos,
 } from "@/lib/academico/repositorio";
 import { nombrePeriodo } from "@/lib/academico/tipos";
 
@@ -16,15 +17,17 @@ import EncabezadoAcademico from "@/componentes/academico/EncabezadoAcademico";
 
 import estilos from "@/componentes/academico/Academico.module.css";
 
-async function ContenidoDocentesEstudiante() {
+async function ContenidoDocentesEstudiante({ searchParams }: { searchParams: ConsultaPeriodo }) {
   const usuario = await protegerRuta("ESTUDIANTE");
 
-  const [docentes, vigente] = await Promise.all([
+  const [docentes, periodos, parametros] = await Promise.all([
     listarDocentes(true),
-    obtenerPeriodoVigente(),
+    listarPeriodos(),
+    searchParams,
   ]);
 
-  const asignaciones = vigente ? await listarAsignaciones({ idPeriodo: vigente.id }) : [];
+  const periodo = elegirPeriodo(periodos, parametros.periodo) ?? periodos.find((p) => p.vigente) ?? periodos[0];
+  const asignaciones = periodo ? await listarAsignaciones({ idPeriodo: periodo.id }) : [];
 
   return (
     <EstructuraDashboard usuario={usuario.usuario} rol={usuario.rol}>
@@ -32,12 +35,13 @@ async function ContenidoDocentesEstudiante() {
         <EncabezadoAcademico
           etiqueta="GESTIÓN ACADÉMICA"
           titulo="Docentes de la Carrera"
-          descripcion="Docentes de Ingeniería de Sistemas y las materias que dictan en el periodo vigente."
+          descripcion="Docentes de Ingeniería de Sistemas y las materias que dictan en el periodo seleccionado."
           insignia={{
-            texto: vigente ? `Periodo ${nombrePeriodo(vigente)}` : "Sin periodo vigente",
+            texto: periodo ? `Periodo ${nombrePeriodo(periodo)}` : "Sin periodos",
             icono: CalendarCheck,
           }}
         />
+        <FiltroPeriodo ruta="/estudiante/docentes" periodos={periodos} seleccionado={periodo?.id} />
 
         <section className={estilos.panel}>
           <div className={estilos.panelCuerpo}>
@@ -61,7 +65,7 @@ async function ContenidoDocentesEstudiante() {
                       <h3>{docente.nombre}</h3>
 
                       {materias.length === 0 ? (
-                        <p>Sin materias en el periodo vigente.</p>
+                        <p>Sin materias en este periodo.</p>
                       ) : (
                         <p>
                           {materias.map((materia) => (
@@ -81,7 +85,7 @@ async function ContenidoDocentesEstudiante() {
                         <span>
                           <strong>{materias.length}</strong>{" "}
                           {materias.length === 1 ? "materia" : "materias"} en{" "}
-                          {vigente ? nombrePeriodo(vigente) : "el periodo"}
+                          {periodo ? nombrePeriodo(periodo) : "el periodo"}
                         </span>
                       </div>
                     </article>
@@ -96,10 +100,10 @@ async function ContenidoDocentesEstudiante() {
   );
 }
 
-export default function PaginaDocentesEstudiante() {
+export default function PaginaDocentesEstudiante({ searchParams }: { searchParams: ConsultaPeriodo }) {
   return (
     <Suspense fallback={<CargandoDashboard />}>
-      <ContenidoDocentesEstudiante />
+      <ContenidoDocentesEstudiante searchParams={searchParams} />
     </Suspense>
   );
 }

@@ -1,3 +1,4 @@
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import FiltrosListado, { coincide, parametro, type ParametrosListado } from "@/componentes/dashboard/FiltrosListado";
 import opciones from "@/componentes/dashboard/DetallesListado.module.css";
 import Link from "next/link";
@@ -12,7 +13,7 @@ import {
   listarAvancesDeProyectos,
   listarProyectos,
 } from "@/lib/proyectos/servicio";
-import { obtenerMaterias } from "@/lib/proyectos/materiasSimuladas";
+import { listarMaterias } from "@/lib/academico/repositorio";
 import {
   ESTADOS_PROYECTO,
   ETIQUETA_ESTADO,
@@ -41,25 +42,17 @@ async function ContenidoTodosLosProyectos({
   );
 
   // Consultar proyectos
-  const todos = await listarProyectos();
+  const [todos, materias] = await Promise.all([listarProyectos(), listarMaterias()]);
 
   const porEstado = filtro
     ? todos.filter((p) => p.estado === filtro)
     : todos;
 
   // Consultar materias, avances y usuarios
-  const materias = await obtenerMaterias();
-
-  const avances = await listarAvancesDeProyectos(
-    todos.map((p) => p.id)
-  );
-
-  const nombres = await obtenerNombresUsuarios(
-    porEstado.flatMap((p) => [
-      p.creadoPorId,
-      p.docenteId,
-    ])
-  );
+  const [avances, nombres] = await Promise.all([
+    listarAvancesDeProyectos(porEstado.map((p) => p.id)),
+    obtenerNombresUsuarios(porEstado.flatMap((p) => [p.creadoPorId, p.docenteId])),
+  ]);
 
   const nombreMateria = new Map(
     materias.map((m) => [m.id, m.nombre])
@@ -74,11 +67,7 @@ async function ContenidoTodosLosProyectos({
     <div className={estilos.contenedor}>
       {/* ENCABEZADO */}
       <section>
-        <span className={estilos.etiqueta}>
-          PROYECTOS ACADÉMICOS
-        </span>
-
-        <h1>Todos los proyectos</h1>
+        <TituloSeccion titulo="Todos los proyectos" />
         <Link className={opciones.boton} href="/administrador/gestion?modo=proyecto">Crear proyecto</Link>
         {parametro(filtros, "guardado") === "proyecto" && <p role="status">Proyecto creado correctamente.</p>}
 
@@ -113,6 +102,7 @@ async function ContenidoTodosLosProyectos({
         { nombre: "estado", todos: "Todos los estados", opciones: ESTADOS_PROYECTO.map((valor) => ({ valor, etiqueta: ETIQUETA_ESTADO[valor] })) },
         { nombre: "materia", todos: "Todas las materias", opciones: materias.map((m) => ({ valor: String(m.id), etiqueta: m.nombre })) },
       ]} />
+      <p role="status">Mostrando <strong>{proyectos.length}</strong> de <strong>{todos.length}</strong> proyectos.</p>
 
       {/* TABLA DE PROYECTOS */}
       <section className={estilos.panel}>

@@ -1,3 +1,4 @@
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import Link from "next/link";
 import FiltrosListado, { coincide, parametro, type ParametrosListado } from "@/componentes/dashboard/FiltrosListado";
 
@@ -87,15 +88,12 @@ export default async function VistaSeguimiento({ rol, vista, searchParams }: Pro
     (!proyectoSeleccionado || String(actividad.proyectoId) === proyectoSeleccionado) &&
     coincide(q, actividad.texto, actividad.tipo, proyectosPorId.get(actividad.proyectoId)?.titulo)
   );
-  const rutaAccion = docente ? "/docente/revisiones" : "/estudiante/avances";
-  const textoAccion = docente ? "Revisar avances" : "Ir a Mis avances";
 
   return (
     <div className={estilos.seguimiento}>
       <header className={estilos.encabezado}>
         <div>
-          <span className={estilos.etiqueta}>SEGUIMIENTO</span>
-          <h1>{TITULOS[vista]}</h1>
+          <TituloSeccion titulo={TITULOS[vista]} seccion="Seguimiento" />
           <p>
             {esEstado
               ? "Consulta la etapa actual de cada proyecto."
@@ -104,7 +102,7 @@ export default async function VistaSeguimiento({ rol, vista, searchParams }: Pro
                 : "Consulta los avances y las observaciones de tus proyectos, del más reciente al más antiguo."}
           </p>
         </div>
-        <Link className={estilos.accion} href={rutaAccion}>{textoAccion}</Link>
+        {docente && <Link className={estilos.accion} href="/docente/revisiones">Revisar avances</Link>}
       </header>
 
       {esEstado && proyectos.length > 0 && (

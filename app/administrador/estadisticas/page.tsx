@@ -1,3 +1,4 @@
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
 import { Suspense } from "react";
 
@@ -82,11 +83,7 @@ async function ContenidoEstadisticas() {
         {/* ENCABEZADO */}
         <div className={estilos.estadisticasEncabezado}>
           <div>
-            <span className={estilos.estadisticasEtiqueta}>
-              INFORMES Y REPORTES
-            </span>
-
-            <h1>Estadísticas generales</h1>
+            <TituloSeccion titulo="Estadísticas generales" />
 
             <p>
               Indicadores consolidados de SISCloud para respaldar las

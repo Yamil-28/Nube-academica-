@@ -1,6 +1,8 @@
 
 "use client";
 
+import CampoObligatorio from "@/componentes/CampoObligatorio";
+
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { KeyRound, Eye, EyeOff, Save } from "lucide-react";
@@ -54,7 +56,7 @@ export default function FormularioCambioContrasena() {
         {/* CONTRASEÑA ACTUAL */}
         <div className={estilos.formularioCampo}>
           <label htmlFor="contrasenaActual">
-            Contraseña actual
+            Contraseña actual<CampoObligatorio />
           </label>
 
           <div className={estilos.formularioEntrada}>
@@ -87,7 +89,7 @@ export default function FormularioCambioContrasena() {
         {/* NUEVA CONTRASEÑA */}
         <div className={estilos.formularioCampo}>
           <label htmlFor="nuevaContrasena">
-            Nueva contraseña
+            Nueva contraseña<CampoObligatorio />
           </label>
 
           <div className={estilos.formularioEntrada}>
@@ -122,7 +124,7 @@ export default function FormularioCambioContrasena() {
         {/* CONFIRMAR CONTRASEÑA */}
         <div className={estilos.formularioCampo}>
           <label htmlFor="confirmarContrasena">
-            Confirmar nueva contraseña
+            Confirmar nueva contraseña<CampoObligatorio />
           </label>
 
           <div className={estilos.formularioEntrada}>

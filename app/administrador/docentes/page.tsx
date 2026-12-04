@@ -46,13 +46,15 @@ async function ContenidoDocentes({ searchParams }: { searchParams: ParametrosBus
     periodos.find((p) => p.vigente) ??
     periodos[0];
 
-  const asignaciones = periodo ? await listarAsignaciones({ idPeriodo: periodo.id }) : [];
+  const historial = await listarAsignaciones();
+  const asignaciones = historial.filter((a) => a.periodo.id === periodo?.id);
   const periodosActivos = periodos.filter((p) => p.activo);
 
   // Carga por docente en el periodo mostrado
   const docentesConCarga = todosLosDocentes.map((docente) => ({
     ...docente,
-    materias: asignaciones.filter((a) => a.docente.id === docente.id).length,
+    materias: asignaciones.filter((a) => a.docente.id === docente.id),
+    anteriores: historial.filter((a) => a.docente.id === docente.id && a.periodo.id !== periodo?.id),
   }));
 
   return (
@@ -74,7 +76,7 @@ async function ContenidoDocentes({ searchParams }: { searchParams: ParametrosBus
             <div className={estilos.panelCabecera}>
               <div>
                 <h2>Nueva asignación</h2>
-                <p>Docente, materia y periodo</p>
+                <p>Selecciona un periodo activo, una materia y el docente responsable.</p>
               </div>
             </div>
             <div className={estilos.panelCuerpo}>
@@ -206,6 +208,7 @@ async function ContenidoDocentes({ searchParams }: { searchParams: ParametrosBus
                     <th scope="col">Docente</th>
                     <th scope="col">Usuario</th>
                     <th scope="col">Materias en el periodo</th>
+                    <th scope="col">Otros periodos</th>
                     <th scope="col">Cuenta</th>
                   </tr>
                 </thead>
@@ -217,7 +220,14 @@ async function ContenidoDocentes({ searchParams }: { searchParams: ParametrosBus
                     >
                       <td>{docente.nombre}</td>
                       <td>@{docente.usuario}</td>
-                      <td>{docente.materias}</td>
+                      <td>{docente.materias.length ? docente.materias.map((a) => (
+                        <span key={a.id} className={estilos.secundario}>{etiquetaMateria(a.materia)}</span>
+                      )) : "Sin asignaciones"}</td>
+                      <td>{docente.anteriores.length ? docente.anteriores.map((a) => (
+                        <span key={a.id} className={estilos.secundario}>
+                          {nombrePeriodo(a.periodo)} · {etiquetaMateria(a.materia)}
+                        </span>
+                      )) : "—"}</td>
                       <td>
                         <span
                           className={`${estilos.insignia} ${

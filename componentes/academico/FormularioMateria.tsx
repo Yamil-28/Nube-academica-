@@ -1,6 +1,8 @@
 
 "use client";
 
+import CampoObligatorio from "@/componentes/CampoObligatorio";
+
 import { useActionState } from "react";
 import Link from "next/link";
 import { BookPlus, Save, X } from "lucide-react";
@@ -55,7 +57,7 @@ export default function FormularioMateria({ materia, rutaCancelar }: Propiedades
       </div>
 
       <div className={`${estilos.campo} ${error.nombre ? estilos.campoConError : ""}`}>
-        <label htmlFor="materia-nombre">Nombre</label>
+        <label htmlFor="materia-nombre">Nombre<CampoObligatorio /></label>
         <input
           id="materia-nombre"
           name="nombre"
@@ -69,7 +71,7 @@ export default function FormularioMateria({ materia, rutaCancelar }: Propiedades
       </div>
 
       <div className={`${estilos.campo} ${error.nivel ? estilos.campoConError : ""}`}>
-        <label htmlFor="materia-nivel">Semestre de la carrera</label>
+        <label htmlFor="materia-nivel">Semestre de la carrera<CampoObligatorio /></label>
         <select
           id="materia-nivel"
           name="nivel"

@@ -2,9 +2,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { obtenerCatalogo } from "@/lib/informes/catalogo";
-import { obtenerMenus } from "@/lib/menusDashboard";
+import { encontrarSubmenu } from "@/lib/menusDashboard";
 import type { RolUsuario } from "@/lib/sesion";
 import {
   ArrowLeft,
@@ -32,25 +32,31 @@ const DESTINOS_VOLVER: Record<string, string> = {
 
 export default function NavegacionInterna({ rol }: { rol: RolUsuario }) {
   const ruta = usePathname();
+  const parametros = useSearchParams();
   const segmentos = ruta.split("/").filter(Boolean);
   const rutaInicio = "/" + rol.toLowerCase();
   if (segmentos.length < 2) return null;
 
-  const coincidencia = obtenerMenus(rol)
-    .flatMap((menu) => (menu.submenus ?? []).map((submenu) => ({ menu, submenu })))
-    .filter(({ submenu }) => ruta === submenu.ruta || ruta.startsWith(submenu.ruta + "/"))
-    .sort((a, b) => b.submenu.ruta.length - a.submenu.ruta.length)[0];
+  const coincidencia = encontrarSubmenu(rol, ruta);
   const exacta = coincidencia?.submenu.ruta === ruta;
   const segmento = segmentos[segmentos.length - 1];
-  const titulo = exacta
+  const gestion = ruta === "/administrador/gestion";
+  const modo = gestion ? parametros.get("modo") : null;
+  const tituloGestion = modo === "proyecto" ? "Crear proyecto" : modo === "integrante" ? "Añadir integrante" : "Crear equipo";
+  const padreGestion = modo === "proyecto"
+    ? { titulo: "Todos los proyectos", ruta: "/administrador/proyectos" }
+    : modo === "integrante"
+      ? { titulo: "Integrantes", ruta: "/administrador/integrantes" }
+      : { titulo: "Todos los equipos", ruta: "/administrador/equipos" };
+  const titulo = gestion ? tituloGestion : exacta
     ? coincidencia.submenu.nombre
     : (segmentos[1] === "reportes" && obtenerCatalogo(rol).find((reporte) => reporte.id === segmento)?.titulo)
       || ETIQUETAS[segmento]
       || segmento.replaceAll("-", " ").replace(/^./, (letra) => letra.toUpperCase());
-  const nombreSeccion = coincidencia?.menu.nombre
+  const nombreSeccion = (gestion ? modo === "proyecto" ? "Proyectos académicos" : "Equipos de trabajo" : coincidencia?.menu.nombre)
     ?? (segmento === "compartidos" ? "Nube académica" : undefined);
   const rutaPadre = exacta ? undefined : coincidencia?.submenu.ruta;
-  const rutaVolver = DESTINOS_VOLVER[ruta] ?? rutaPadre ?? rutaInicio;
+  const rutaVolver = gestion ? padreGestion.ruta : DESTINOS_VOLVER[ruta] ?? rutaPadre ?? rutaInicio;
 
   return (
     <nav className={estilos.dashboardNavegacionInterna} aria-label="Navegación de la página">
@@ -64,6 +70,13 @@ export default function NavegacionInterna({ rol }: { rol: RolUsuario }) {
           <>
             <ChevronRight size={15} />
             <span>{nombreSeccion}</span>
+          </>
+        )}
+
+        {gestion && (
+          <>
+            <ChevronRight size={15} />
+            <Link href={padreGestion.ruta}>{padreGestion.titulo}</Link>
           </>
         )}
 

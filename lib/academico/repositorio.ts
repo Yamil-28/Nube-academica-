@@ -55,50 +55,36 @@ export async function obtenerPeriodoVigente() {
 }
 
 export async function crearPeriodo(datos: { gestion: number; semestre: Semestre }) {
-  const repetido = await prisma.periodoAcademico.findUnique({
-    where: { gestion_semestre: datos },
-  });
-
-  if (repetido) {
-    throw new ErrorNegocio(`El periodo ${nombrePeriodo(datos)} ya está registrado.`);
-  }
-
-  // Si no hay periodo vigente, el nuevo pasa a serlo
-  const hayVigente = await prisma.periodoAcademico.count({ where: { vigente: true } });
-
-  return prisma.periodoAcademico.create({
-    data: { ...datos, vigente: hayVigente === 0 },
+  return prisma.$transaction(async (tx) => {
+    // Serializa las altas y los cambios de vigencia entre administradores.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(719223)`;
+    const repetido = await tx.periodoAcademico.findUnique({ where: { gestion_semestre: datos } });
+    if (repetido) throw new ErrorNegocio(`El periodo ${nombrePeriodo(datos)} ya está registrado.`);
+    const vigente = await tx.periodoAcademico.findFirst({ where: { vigente: true }, select: { id: true } });
+    return tx.periodoAcademico.create({ data: { ...datos, vigente: !vigente } });
   });
 }
 
 export async function establecerPeriodoVigente(id: number) {
-  const periodo = await prisma.periodoAcademico.findUnique({ where: { id } });
-
-  if (!periodo) throw new ErrorNegocio("El periodo no existe.");
-  if (!periodo.activo) {
-    throw new ErrorNegocio("Activa el periodo antes de marcarlo como vigente.");
-  }
-
-  // Solo un periodo vigente a la vez (operación atómica)
-  await prisma.$transaction([
-    prisma.periodoAcademico.updateMany({ data: { vigente: false } }),
-    prisma.periodoAcademico.update({ where: { id }, data: { vigente: true } }),
-  ]);
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(719223)`;
+    const periodo = await tx.periodoAcademico.findUnique({ where: { id } });
+    if (!periodo) throw new ErrorNegocio("El periodo no existe.");
+    if (!periodo.activo) throw new ErrorNegocio("Activa el periodo antes de marcarlo como vigente.");
+    await tx.periodoAcademico.updateMany({ where: { vigente: true, id: { not: id } }, data: { vigente: false } });
+    await tx.periodoAcademico.update({ where: { id }, data: { vigente: true } });
+  });
 }
 
 export async function cambiarEstadoPeriodo(id: number) {
-  const periodo = await prisma.periodoAcademico.findUnique({ where: { id } });
-
-  if (!periodo) throw new ErrorNegocio("El periodo no existe.");
-  if (periodo.vigente && periodo.activo) {
-    throw new ErrorNegocio(
-      "No puedes desactivar el periodo vigente. Marca otro como vigente primero."
-    );
-  }
-
-  await prisma.periodoAcademico.update({
-    where: { id },
-    data: { activo: !periodo.activo },
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(719223)`;
+    const periodo = await tx.periodoAcademico.findUnique({ where: { id } });
+    if (!periodo) throw new ErrorNegocio("El periodo no existe.");
+    if (periodo.vigente && periodo.activo) {
+      throw new ErrorNegocio("No puedes desactivar el periodo vigente. Marca otro como vigente primero.");
+    }
+    await tx.periodoAcademico.update({ where: { id }, data: { activo: !periodo.activo } });
   });
 }
 

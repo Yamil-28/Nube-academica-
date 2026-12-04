@@ -1,6 +1,8 @@
 
 "use client";
 
+import CampoObligatorio from "@/componentes/CampoObligatorio";
+
 import { useActionState } from "react";
 import Link from "next/link";
 import {
@@ -42,7 +44,7 @@ export default function FormularioEditar({
   return (
     <form action={accion} className={estilos.formulario}>
       <div className={estilos.campo}>
-        <label htmlFor="nombre">Nombre completo</label>
+        <label htmlFor="nombre">Nombre completo<CampoObligatorio /></label>
         <input
           id="nombre"
           name="nombre"
@@ -53,7 +55,7 @@ export default function FormularioEditar({
       </div>
 
       <div className={estilos.campo}>
-        <label htmlFor="usuario">Nombre de usuario</label>
+        <label htmlFor="usuario">Nombre de usuario<CampoObligatorio /></label>
         <input
           id="usuario"
           name="usuario"
@@ -67,7 +69,7 @@ export default function FormularioEditar({
       </div>
 
       <div className={estilos.campo}>
-        <label htmlFor="rol">Rol</label>
+        <label htmlFor="rol">Rol<CampoObligatorio /></label>
         <select
           id="rol"
           name="rol"

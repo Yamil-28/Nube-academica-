@@ -1,3 +1,5 @@
+import CampoObligatorio from "@/componentes/CampoObligatorio";
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
 import { Suspense } from "react";
 import { ClipboardCheck } from "lucide-react";
@@ -53,8 +55,7 @@ async function ContenidoRevisiones({
     <EstructuraDashboard usuario={usuario.usuario} rol={usuario.rol}>
       <div className={estilos.contenedor}>
         <section>
-          <span className={estilos.etiqueta}>PROYECTOS ACADÉMICOS</span>
-          <h1>Revisión de avances</h1>
+          <TituloSeccion titulo="Revisión de avances" />
           <p>Revisa el progreso de cada equipo, escribe observaciones y actualiza el estado.</p>
         </section>
 
@@ -115,7 +116,7 @@ async function ContenidoRevisiones({
                   <form action={guardarObservacion} className={estilos.formulario}>
                     <input type="hidden" name="proyectoId" value={p.id} />
                     <label>
-                      Observación para el equipo
+                      <span>Observación para el equipo<CampoObligatorio /></span>
                       <textarea name="texto" rows={3} maxLength={500} required />
                     </label>
                     <div className={estilos.botones}>

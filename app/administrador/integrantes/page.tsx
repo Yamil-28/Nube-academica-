@@ -1,3 +1,4 @@
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import FiltrosListado, { coincide, parametro, type ParametrosListado } from "@/componentes/dashboard/FiltrosListado";
 import DetallesListado from "@/componentes/dashboard/DetallesListado";
 import opciones from "@/componentes/dashboard/DetallesListado.module.css";
@@ -75,12 +76,10 @@ async function ContenidoIntegrantesAdmin({
     <div className={estilos.contenedor}>
       {/* ENCABEZADO */}
       <section>
-        <span className={estilos.etiqueta}>
-          EQUIPOS DE TRABAJO
-        </span>
-
-        <h1>Integrantes</h1>
-        <Link className={opciones.boton} href="/administrador/gestion?modo=integrante">Añadir integrante</Link>
+        <div className={estilos.encabezadoListado}>
+          <TituloSeccion titulo="Integrantes" />
+          <Link className={opciones.boton} href="/administrador/gestion?modo=integrante">Añadir integrante</Link>
+        </div>
 
         <p>
           Todas las personas que forman parte de algún equipo.

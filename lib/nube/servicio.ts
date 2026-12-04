@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { almacenamiento } from "./almacenamiento";
 import { resolverRelacion } from "./acceso";
 import { registrarActividad } from "./auditoria";
-import { clasificar, CUOTA_DEFECTO, extensionDe, limpiarNombre, validarArchivo } from "./archivos";
+import { CAPACIDAD_TOTAL_BYTES, clasificar, CUOTA_DEFECTO, extensionDe, limpiarNombre, validarArchivo } from "./archivos";
 import { etiquetaUsuario } from "./contexto";
 import { permisosDe, puede } from "./politica";
 import {
@@ -52,7 +52,7 @@ export async function cuotaDeProyecto(proyectoId: number, db: Prisma.Transaction
   ]);
   return {
     usoBytes: Number(uso._sum.tamanoBytes ?? 0),
-    limiteBytes: cuota ? Number(cuota.limiteBytes) : CUOTA_DEFECTO,
+    limiteBytes: Math.min(cuota ? Number(cuota.limiteBytes) : CUOTA_DEFECTO, CAPACIDAD_TOTAL_BYTES),
   };
 }
 
@@ -72,6 +72,14 @@ async function usoMateria(db: Prisma.TransactionClient, materiaId: number) {
 }
 
 async function exigirEspacio(db: Prisma.TransactionClient, proyectoId: number, bytes: number) {
+  await db.$executeRaw`SELECT pg_advisory_xact_lock(719222)`;
+  const { _sum } = await db.versionArchivo.aggregate({
+    _sum: { tamanoBytes: true },
+    where: { archivo: { eliminadoEn: null } },
+  });
+  if ((_sum.tamanoBytes ?? BigInt(0)) + BigInt(bytes) > BigInt(CAPACIDAD_TOTAL_BYTES)) {
+    throw new ErrorNube(413, "CAPACIDAD_TOTAL_EXCEDIDA", "Nube Académica alcanzó su capacidad total de 5 GB.");
+  }
   const proyecto = await db.proyecto.findUnique({ where: { id: proyectoId }, select: { materiaId: true } });
   if (!proyecto) throw new ErrorNube(404, "NO_ENCONTRADO", "Proyecto no encontrado");
   const limiteMateria = await bloquearMateria(db, proyecto.materiaId);
@@ -86,6 +94,9 @@ async function exigirEspacio(db: Prisma.TransactionClient, proyectoId: number, b
 export async function fijarCuota(ctx: Contexto, proyectoId: number, limiteBytes: number) {
   await exigirProyecto(ctx, proyectoId, "administrarCuota");
   if (!Number.isSafeInteger(limiteBytes) || limiteBytes <= 0) throw new ErrorNube(400, "CUOTA_INVALIDA", "Límite inválido");
+  if (limiteBytes > CAPACIDAD_TOTAL_BYTES) {
+    throw new ErrorNube(400, "CUOTA_SUPERA_CAPACIDAD", "El límite por proyecto no puede superar 5 GB.");
+  }
   await prisma.$transaction(async (tx) => {
     const proyecto = await tx.proyecto.findUniqueOrThrow({ where: { id: proyectoId }, select: { materiaId: true } });
     await bloquearMateria(tx, proyecto.materiaId);
@@ -259,12 +270,12 @@ export async function autorizarCargaDirecta(ctx: Contexto, destino: { proyectoId
   if ("archivoId" in destino) {
     const archivo = await cargarArchivo(ctx, destino.archivoId, "subir");
     validarArchivo(archivo.nombre, bytes);
-    await exigirEspacio(prisma, archivo.proyectoId, bytes);
+    await prisma.$transaction((tx) => exigirEspacio(tx, archivo.proyectoId, bytes));
   } else {
     await exigirProyecto(ctx, destino.proyectoId, "subir");
     validarArchivo(limpiarNombre(nombre), bytes);
     await exigirCarpeta(destino.proyectoId, destino.carpetaId);
-    await exigirEspacio(prisma, destino.proyectoId, bytes);
+    await prisma.$transaction((tx) => exigirEspacio(tx, destino.proyectoId, bytes));
   }
 }
 

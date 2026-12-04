@@ -1,6 +1,8 @@
 
 "use client";
 
+import CampoObligatorio from "@/componentes/CampoObligatorio";
+
 import { useActionState, useState } from "react";
 import { KeyRound, Eye, EyeOff } from "lucide-react";
 
@@ -53,7 +55,7 @@ export default function FormularioRestablecer({
         <form action={accion} className={estilos.formularioContrasena}>
           <div className={estilos.campo}>
             <label htmlFor="nuevaContrasena">
-              Nueva contraseña
+              Nueva contraseña<CampoObligatorio />
             </label>
 
             <div className={estilos.entradaContrasena}>
@@ -87,7 +89,7 @@ export default function FormularioRestablecer({
 
           <div className={estilos.campo}>
             <label htmlFor="confirmarContrasena">
-              Confirmar contraseña
+              Confirmar contraseña<CampoObligatorio />
             </label>
 
             <input

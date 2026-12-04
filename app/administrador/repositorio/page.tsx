@@ -1,3 +1,4 @@
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import FiltrosListado, { coincide, parametro, type ParametrosListado } from "@/componentes/dashboard/FiltrosListado";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
 
@@ -70,11 +71,7 @@ async function ContenidoRepositorio({ searchParams }: { searchParams: Promise<Pa
     <div className={estilos.contenedor}>
       {/* ENCABEZADO */}
       <section>
-        <span className={estilos.etiqueta}>
-          PROYECTOS ACADÉMICOS
-        </span>
-
-        <h1>Repositorio académico</h1>
+        <TituloSeccion titulo="Repositorio académico" />
 
         <p>
           Proyectos finalizados, organizados por gestión,

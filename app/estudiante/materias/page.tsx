@@ -1,3 +1,4 @@
+import FiltroPeriodo, { elegirPeriodo, type ConsultaPeriodo } from "@/componentes/academico/FiltroPeriodo";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
 
 import { Suspense } from "react";
@@ -7,7 +8,7 @@ import { protegerRuta } from "@/lib/protegerRuta";
 import {
   listarAsignaciones,
   listarMaterias,
-  obtenerPeriodoVigente,
+  listarPeriodos,
 } from "@/lib/academico/repositorio";
 import { nombrePeriodo } from "@/lib/academico/tipos";
 
@@ -16,16 +17,18 @@ import EncabezadoAcademico from "@/componentes/academico/EncabezadoAcademico";
 
 import estilos from "@/componentes/academico/Academico.module.css";
 
-async function ContenidoMateriasEstudiante() {
+async function ContenidoMateriasEstudiante({ searchParams }: { searchParams: ConsultaPeriodo }) {
   // El estudiante consulta materias y docentes (Tabla 6)
   const usuario = await protegerRuta("ESTUDIANTE");
 
-  const [materias, vigente] = await Promise.all([
+  const [materias, periodos, parametros] = await Promise.all([
     listarMaterias({ soloActivas: true }),
-    obtenerPeriodoVigente(),
+    listarPeriodos(),
+    searchParams,
   ]);
 
-  const asignaciones = vigente ? await listarAsignaciones({ idPeriodo: vigente.id }) : [];
+  const periodo = elegirPeriodo(periodos, parametros.periodo) ?? periodos.find((p) => p.vigente) ?? periodos[0];
+  const asignaciones = periodo ? await listarAsignaciones({ idPeriodo: periodo.id }) : [];
 
   // Agrupar por semestre de la carrera
   const porNivel = new Map<number, typeof materias>();
@@ -41,12 +44,13 @@ async function ContenidoMateriasEstudiante() {
         <EncabezadoAcademico
           etiqueta="GESTIÓN ACADÉMICA"
           titulo="Materias de la Carrera"
-          descripcion="Asignaturas de Ingeniería de Sistemas y sus docentes en el periodo vigente."
+          descripcion="Asignaturas de Ingeniería de Sistemas y sus docentes en el periodo seleccionado."
           insignia={{
-            texto: vigente ? `Periodo ${nombrePeriodo(vigente)}` : "Sin periodo vigente",
+            texto: periodo ? `Periodo ${nombrePeriodo(periodo)}` : "Sin periodos",
             icono: CalendarCheck,
           }}
         />
+        <FiltroPeriodo ruta="/estudiante/materias" periodos={periodos} seleccionado={periodo?.id} />
 
         {materias.length === 0 ? (
           <section className={estilos.panel}>
@@ -106,10 +110,10 @@ async function ContenidoMateriasEstudiante() {
   );
 }
 
-export default function PaginaMateriasEstudiante() {
+export default function PaginaMateriasEstudiante({ searchParams }: { searchParams: ConsultaPeriodo }) {
   return (
     <Suspense fallback={<CargandoDashboard />}>
-      <ContenidoMateriasEstudiante />
+      <ContenidoMateriasEstudiante searchParams={searchParams} />
     </Suspense>
   );
 }

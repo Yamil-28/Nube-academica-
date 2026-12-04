@@ -14,7 +14,9 @@ export default function PanelAlmacenamiento({ materias, capacidadBytes }: {
   const [revision, setRevision] = useState(0);
   return (
     <>
-      <Link className={estilos.botonSec} href="#almacenamiento-materias">Ver almacenamiento por materia</Link>
+      <div className={estilos.atajoAlmacenamiento}>
+        <Link className={estilos.botonSec} href="#almacenamiento-materias">Ver almacenamiento por materia</Link>
+      </div>
       <PanelCuotas revision={revision} capacidadBytes={capacidadBytes} />
       <PanelCuotasMaterias iniciales={materias} onCambio={() => setRevision((actual) => actual + 1)} />
     </>

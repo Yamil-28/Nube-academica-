@@ -1,9 +1,8 @@
+import TituloSeccion from "@/componentes/dashboard/TituloSeccion";
 import CargandoDashboard from "@/componentes/dashboard/CargandoDashboard";
 
-import Link from "next/link";
 import { Suspense } from "react";
 import {
-  UserPlus,
   Users,
 } from "lucide-react";
 
@@ -49,24 +48,13 @@ async function ContenidoUsuarios() {
     <div className={estilos.pagina}>
       <div className={estilos.encabezado}>
         <div>
-          <span className={estilos.etiqueta}>
-            ADMINISTRACIÓN
-          </span>
-
-          <h1>Gestión de Usuarios</h1>
+          <TituloSeccion titulo="Gestión de Usuarios" />
 
           <p>
             Administra las cuentas registradas en SISCloud.
           </p>
         </div>
 
-        <Link
-          href="/administrador/usuarios/nuevo"
-          className={estilos.botonNuevo}
-        >
-          <UserPlus size={18} />
-          Registrar usuario
-        </Link>
       </div>
 
       <section className={estilos.estadisticas}>

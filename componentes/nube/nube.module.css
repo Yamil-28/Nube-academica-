@@ -214,6 +214,7 @@
 .resumenCapacidad span { font-size: .88rem; }
 .resumenCapacidad strong { font-size: 1.15rem; }
 .buscarCuotas { display: grid; gap: .4rem; max-width: 26rem; margin-bottom: 1rem; }
+.atajoAlmacenamiento { display: flex; justify-content: flex-end; }
 .buscarCuotas input {
   padding: .65rem;
   border: 1px solid var(--color-borde, #d6e2ef);
